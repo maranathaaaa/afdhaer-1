@@ -53,6 +53,41 @@
 
 :root {
   --radius: 0.625rem;
+  --forest: #14532d;
+  --action: #166534;
+  --action-hover: #14532d;
+  --mint: #dcfce7;
+  --mint-wash: #f0fdf4;
+  --ink: #171717;
+  --ink-muted: #525252;
+  --paper: #ffffff;
+  --line: #e5e7eb;
+  --radius-8: 0.5rem;
+  --radius-12: 0.75rem;
+  --radius-16: 1rem;
+  --radius-24: 1.5rem;
+  --radius-pill: 9999px;
+  --border-1: 1px;
+  --border-2: 2px;
+  --z-base: 1;
+  --z-sticky: 30;
+  --z-header: 40;
+  --z-menu: 50;
+  --z-toast: 60;
+  --space-section-desktop: 96px;
+  --space-section-mobile: 64px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-press: 120ms;
+  --dur-hover: 200ms;
+  --dur-reveal: 400ms;
+  --dur-section: 640ms;
+  --dur-hero: 900ms;
+  --stagger: 60ms;
+  --reveal-distance: 16px;
+  --lift-card: -4px;
+  --lift-button: -2px;
+  --press-scale: 0.98;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -186,6 +221,18 @@
 .network-slider-visible .network-location:nth-child(10) { animation-delay: 540ms; }
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
   .network-slider-track { animation: none; transform: none; flex-wrap: wrap; width: auto; }
   .network-location { opacity: 1; animation: none !important; }
   .story-background-track { animation: none; }
