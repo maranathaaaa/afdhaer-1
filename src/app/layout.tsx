@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Noto_Sans_Ethiopic, Poppins } from "next/font/google";
 import "./globals.css";
+import BackToTop from "@/components/BackToTop";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -37,6 +38,7 @@ export default function RootLayout({
         className={`${poppins.variable} ${notoSansEthiopic.variable} selection:text-white selection:bg-black`}
       >
         {children}
+        <BackToTop />
       </body>
     </html>
   );
