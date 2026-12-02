@@ -318,6 +318,12 @@
   transition: opacity 800ms var(--ease-in-out);
 }
 
+@media (max-width: 1023px) {
+  .grid.lg\:grid-cols-2 > * {
+    min-width: 0;
+  }
+}
+
 @keyframes slider-zoom {
   from { transform: scale(1); }
   to { transform: scale(1.04); }
