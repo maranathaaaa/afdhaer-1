@@ -324,6 +324,11 @@
   }
 }
 
+a > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 @keyframes slider-zoom {
   from { transform: scale(1); }
   to { transform: scale(1.04); }
