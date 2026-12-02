@@ -85,9 +85,9 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-press: 120ms;
   --dur-hover: 200ms;
-  --dur-reveal: 400ms;
-  --dur-section: 640ms;
-  --dur-hero: 900ms;
+  --dur-reveal: 280ms;
+  --dur-section: 420ms;
+  --dur-hero: 520ms;
   --stagger: 60ms;
   --reveal-distance: 16px;
   --lift-card: -4px;
@@ -315,7 +315,20 @@
 
 .slider-image {
   animation: slider-zoom 4200ms var(--ease-in-out) both;
-  transition: opacity 800ms var(--ease-in-out);
+  transition: opacity 500ms var(--ease-in-out);
+}
+
+/* Keep the hero message first and give its media a full horizontal row. */
+section.pt-36.pb-20 > .max-w-7xl {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2.5rem;
+}
+
+section.pt-36.pb-20 > .max-w-7xl > div:last-child,
+section.pt-36.pb-20 > .max-w-7xl > div:last-child > div {
+  width: 100%;
 }
 
 @media (max-width: 1023px) {
