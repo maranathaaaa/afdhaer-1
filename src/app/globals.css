@@ -11,6 +11,11 @@
   animation-timing-function: ease;
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-timing-function: var(--ease-in-out, ease);
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -193,21 +198,19 @@
 
 .network-location {
   opacity: 0;
-  transition: translate 220ms ease, scale 220ms ease, border-color 220ms ease, background-color 220ms ease;
-  will-change: translate, scale;
+  transition: transform var(--dur-hover) var(--ease-out), opacity var(--dur-reveal) var(--ease-out), border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out);
 }
 
 .network-location:hover,
 .network-location:focus-visible {
-  translate: 0 -6px;
-  scale: 1.08;
+  transform: translateY(var(--lift-card)) scale(1.03);
   border-color: #166534;
   background-color: #f0fdf4;
   outline: none;
 }
 
 .network-slider-visible .network-location {
-  animation: network-pop 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: network-pop var(--dur-section) var(--ease-out) forwards;
 }
 
 .network-slider-visible .network-location:nth-child(2) { animation-delay: 60ms; }
@@ -219,6 +222,100 @@
 .network-slider-visible .network-location:nth-child(8) { animation-delay: 420ms; }
 .network-slider-visible .network-location:nth-child(9) { animation-delay: 480ms; }
 .network-slider-visible .network-location:nth-child(10) { animation-delay: 540ms; }
+
+.site-header {
+  transition: background-color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out);
+}
+
+.site-header.is-scrolled {
+  background-color: rgb(255 255 255 / 0.94);
+  border-color: rgb(229 231 235 / 0.95);
+}
+
+.button-polish,
+.card-polish {
+  transition: transform var(--dur-hover) var(--ease-out), opacity var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
+}
+
+.button-polish:hover,
+.button-polish:focus-visible {
+  transform: translateY(var(--lift-button));
+}
+
+.button-polish:active,
+.card-polish:active {
+  transform: scale(var(--press-scale));
+}
+
+.button-polish:focus-visible,
+.card-polish:focus-visible,
+.network-location:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.card-polish:hover {
+  transform: translateY(var(--lift-card));
+}
+
+.reveal-enabled [data-reveal],
+.reveal-enabled [data-reveal-item] {
+  opacity: 0;
+  transform: translateY(var(--reveal-distance));
+  transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+.reveal-enabled [data-reveal].is-visible,
+.reveal-enabled [data-reveal].is-visible [data-reveal-item],
+.reveal-enabled [data-reveal-item].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.headline-word-wrap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.headline-word {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: headline-rise var(--dur-hero) var(--ease-out) forwards;
+  animation-delay: calc(var(--i) * var(--stagger));
+}
+
+@keyframes headline-rise {
+  to { transform: translateY(0); }
+}
+
+.reveal-enabled [data-reveal] .headline-word {
+  animation-play-state: paused;
+}
+
+.reveal-enabled [data-reveal].is-visible .headline-word {
+  animation-play-state: running;
+}
+
+.story-background-slider {
+  content-visibility: auto;
+  contain: paint;
+}
+
+.story-background-track {
+  will-change: transform;
+}
+
+.slider-image {
+  animation: slider-zoom 4200ms var(--ease-in-out) both;
+  transition: opacity 800ms var(--ease-in-out);
+}
+
+@keyframes slider-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -235,6 +332,14 @@
   }
   .network-slider-track { animation: none; transform: none; flex-wrap: wrap; width: auto; }
   .network-location { opacity: 1; animation: none !important; }
-  .story-background-track { animation: none; }
+  .story-background-track { animation: none; will-change: auto; }
+  .reveal-enabled [data-reveal],
+  .reveal-enabled [data-reveal-item],
+  .reveal-enabled [data-reveal] .headline-word {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+    transition: none !important;
+  }
 }
 

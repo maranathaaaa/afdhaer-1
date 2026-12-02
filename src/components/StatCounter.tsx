@@ -1,22 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 export default function StatCounter({ value, label }: { value: number; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [count, setCount] = useState(0);
-  const [started, setStarted] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const element = ref.current;
-    if (!element || started) return;
+    if (!element) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      setStarted(true);
       if (prefersReducedMotion) {
-        setCount(value);
+        element.dataset.value = value.toLocaleString();
+        element.textContent = element.dataset.value;
         observer.disconnect();
         return;
       }
@@ -25,7 +23,7 @@ export default function StatCounter({ value, label }: { value: number; label: st
       const animate = (now: number) => {
         const progress = Math.min((now - startTime) / duration, 1);
         const eased = 1 - Math.pow(1 - progress, 3);
-        setCount(Math.round(value * eased));
+        element.textContent = Math.round(value * eased).toLocaleString();
         if (progress < 1) requestAnimationFrame(animate);
       };
       requestAnimationFrame(animate);
@@ -33,7 +31,7 @@ export default function StatCounter({ value, label }: { value: number; label: st
     }, { threshold: 0.35 });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [prefersReducedMotion, started, value]);
+  }, [prefersReducedMotion, value]);
 
-  return <div ref={ref}><div className="text-3xl md:text-4xl font-extrabold text-green-950 tabular-nums">{count.toLocaleString()}</div><p className="text-sm text-green-900/70 mt-2">{label}</p></div>;
+  return <div><div aria-label={value.toLocaleString()} aria-live="off" className="text-3xl md:text-4xl font-extrabold text-green-950 tabular-nums min-w-[5ch]"><span ref={ref} aria-hidden="true">0</span></div><p className="text-sm text-green-900/70 mt-2">{label}</p></div>;
 }
