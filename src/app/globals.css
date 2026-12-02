@@ -290,6 +290,10 @@
   white-space: nowrap;
 }
 
+.headline-line .headline-word-wrap:not(:last-child) {
+  margin-inline-end: 0.25em;
+}
+
 .headline-word {
   display: inline-block;
   transform: translateY(110%);
