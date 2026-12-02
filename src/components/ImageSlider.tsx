@@ -1,0 +1,29 @@
+"use client";
+
+import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { godcusboImages } from "@/lib/godcusbo-images";
+
+export default function ImageSlider({ images = godcusboImages, alt = "GODCUSBO salt cooperative", compact = false }: { images?: string[]; alt?: string; compact?: boolean }) {
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const next = () => setCurrent((value) => (value + 1) % images.length);
+  const previous = () => setCurrent((value) => (value - 1 + images.length) % images.length);
+
+  useEffect(() => {
+    if (paused || images.length < 2) return;
+    const timer = window.setInterval(next, 4200);
+    return () => window.clearInterval(timer);
+  }, [paused, images.length]);
+
+  return <div className={`relative mx-auto overflow-hidden rounded-[1.5rem] ${compact ? "max-w-4xl" : ""}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} onTouchStart={(event) => setTouchStart(event.touches[0].clientX)} onTouchEnd={(event) => { if (touchStart === null) return; const distance = touchStart - event.changedTouches[0].clientX; if (Math.abs(distance) > 45) distance > 0 ? next() : previous(); setTouchStart(null); }}>
+    <div className={`relative ${compact ? "aspect-[16/8]" : "aspect-[16/10]"} bg-green-100 cursor-grab active:cursor-grabbing`}>
+      <Image key={images[current]} src={`/godcusbo/gallery/${images[current]}`} alt={`${alt} ${current + 1}`} fill className="object-cover transition-opacity duration-700" priority={current === 0}/>
+    </div>
+    <button type="button" onClick={previous} aria-label="Previous image" className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-green-900 shadow-lg hover:bg-green-800 hover:text-white"><ChevronLeft size={20}/></button>
+    <button type="button" onClick={next} aria-label="Next image" className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-green-900 shadow-lg hover:bg-green-800 hover:text-white"><ChevronRight size={20}/></button>
+    <div className="absolute bottom-4 left-1/2 flex max-w-[80%] -translate-x-1/2 gap-1.5 overflow-hidden rounded-full bg-black/25 px-3 py-2">{images.map((image, index) => <button type="button" key={image} onClick={() => setCurrent(index)} aria-label={`Show image ${index + 1}`} className={`h-2 rounded-full transition-all ${index === current ? "w-6 bg-white" : "w-2 bg-white/60"}`}/>)}</div>
+  </div>;
+}
