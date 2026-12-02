@@ -2,23 +2,23 @@
 
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { godcusboImages } from "@/lib/godcusbo-images";
 
 export default function ImageSlider({ images = godcusboImages, alt = "GODCUSBO salt cooperative", compact = false }: { images?: string[]; alt?: string; compact?: boolean }) {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const [touchStart, setTouchStart] = useState<number | null>(null);
-  const next = () => setCurrent((value) => (value + 1) % images.length);
-  const previous = () => setCurrent((value) => (value - 1 + images.length) % images.length);
+  const next = useCallback(() => setCurrent((value) => (value + 1) % images.length), [images.length]);
+  const previous = useCallback(() => setCurrent((value) => (value - 1 + images.length) % images.length), [images.length]);
 
   useEffect(() => {
     if (paused || images.length < 2) return;
     const timer = window.setInterval(next, 4200);
     return () => window.clearInterval(timer);
-  }, [paused, images.length]);
+  }, [next, paused, images.length]);
 
-  return <div className={`relative mx-auto overflow-hidden rounded-[1.5rem] ${compact ? "max-w-4xl" : ""}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} onTouchStart={(event) => setTouchStart(event.touches[0].clientX)} onTouchEnd={(event) => { if (touchStart === null) return; const distance = touchStart - event.changedTouches[0].clientX; if (Math.abs(distance) > 45) distance > 0 ? next() : previous(); setTouchStart(null); }}>
+  return <div className={`relative mx-auto overflow-hidden rounded-[1.5rem] ${compact ? "max-w-4xl" : ""}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} onTouchStart={(event) => setTouchStart(event.touches[0].clientX)} onTouchEnd={(event) => { if (touchStart === null) return; const distance = touchStart - event.changedTouches[0].clientX; if (Math.abs(distance) > 45) { if (distance > 0) next(); else previous(); } setTouchStart(null); }}>
     <div className={`relative ${compact ? "aspect-[16/8]" : "aspect-[16/10]"} bg-green-100 cursor-grab active:cursor-grabbing`}>
       <Image key={images[current]} src={`/godcusbo/gallery/${images[current]}`} alt={`${alt} ${current + 1}`} fill className="object-cover transition-opacity duration-700" priority={current === 0}/>
     </div>
