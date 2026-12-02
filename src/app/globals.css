@@ -166,7 +166,13 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-poppins), var(--font-ethiopic), sans-serif;
   }
+}
+
+:lang(am) {
+  font-family: var(--font-ethiopic), var(--font-poppins), sans-serif;
+  line-height: 1.7;
 }
 @keyframes network-marquee {
   from { transform: translateX(0); }
