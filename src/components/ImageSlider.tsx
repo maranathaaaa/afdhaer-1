@@ -11,9 +11,14 @@ export default function ImageSlider({ images = godcusboImages, alt = "GODCUSBO s
   const [paused, setPaused] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [imageRatio, setImageRatio] = useState<number | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
   const next = useCallback(() => setCurrent((value) => (value + 1) % images.length), [images.length]);
   const previous = useCallback(() => setCurrent((value) => (value - 1 + images.length) % images.length), [images.length]);
+
+  useEffect(() => {
+    setImageRatio(null);
+  }, [current]);
 
   useEffect(() => {
     if (paused || !playing || prefersReducedMotion || images.length < 2) return;
@@ -28,8 +33,8 @@ export default function ImageSlider({ images = godcusboImages, alt = "GODCUSBO s
   }, []);
 
   return <div className={`relative mx-auto overflow-hidden rounded-[1.5rem] ${compact ? "max-w-4xl" : ""}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} onTouchStart={(event) => setTouchStart(event.touches[0].clientX)} onTouchEnd={(event) => { if (touchStart === null) return; const distance = touchStart - event.changedTouches[0].clientX; if (Math.abs(distance) > 45) { if (distance > 0) next(); else previous(); } setTouchStart(null); }}>
-    <div className={`relative ${compact ? "aspect-[16/8]" : "aspect-[16/10]"} bg-green-100 cursor-grab active:cursor-grabbing`}>
-      <Image key={images[current]} src={`/godcusbo/gallery/${images[current]}`} alt={`${alt} ${current + 1}`} fill sizes="(max-width: 768px) 100vw, 50vw" className="slider-image object-cover" priority={current === 0}/>
+    <div className="relative w-full bg-green-100 cursor-grab active:cursor-grabbing" style={{ aspectRatio: imageRatio ?? (compact ? "16 / 8" : "16 / 10") }}>
+      <Image key={images[current]} src={`/godcusbo/gallery/${images[current]}`} alt={`${alt} ${current + 1}`} fill sizes="(max-width: 768px) 100vw, 50vw" onLoad={(event) => { const image = event.currentTarget; if (image.naturalWidth && image.naturalHeight) setImageRatio(image.naturalWidth / image.naturalHeight); }} className="slider-image object-contain" priority={current === 0}/>
     </div>
     <button type="button" onClick={previous} aria-label="Previous image" className="button-polish absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-green-900 hover:bg-green-800 hover:text-white"><ChevronLeft size={20}/></button>
     <button type="button" onClick={next} aria-label="Next image" className="button-polish absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-green-900 hover:bg-green-800 hover:text-white"><ChevronRight size={20}/></button>
