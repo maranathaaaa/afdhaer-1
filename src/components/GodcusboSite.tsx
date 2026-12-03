@@ -13,7 +13,8 @@ import AnimatedHeadline from "@/components/AnimatedHeadline";
 import MobileMenu from "@/components/MobileMenu";
 import StickyActionBar from "@/components/StickyActionBar";
 import { useEffect, useState } from "react";
-import { translate, type Locale, translations } from "@/lib/translations";
+import { cloneElement, isValidElement, type ReactNode } from "react";
+import { translate, translateText, type Locale, translations } from "@/lib/translations";
 import { godcusboAboutImages, godcusboHomeImages, godcusboImages, godcusboProductImages, godcusboTeamImages, godcusboWorksImages } from "@/lib/godcusbo-images";
 
 const phone = "+251 91 533 2081";
@@ -34,6 +35,16 @@ const productData = {
   "/products/livestock-salt": { title: "Livestock Salt", lead: "Salt for herders, farms and feed suppliers, packed in practical quantities. Guidance and specifications are available on request.", facts: ["For herders, farms and feed suppliers", "Practical quantities", "Packaging available on request", "Talk to us about your location and needs"] },
 } as const;
 
+function Localized({ locale, children }: { locale: Locale; children: ReactNode }) {
+  const localize = (node: ReactNode): ReactNode => {
+    if (typeof node === "string") return translateText(locale, node);
+    if (Array.isArray(node)) return node.map(localize);
+    if (isValidElement<{ children?: ReactNode }>(node) && node.props.children) return cloneElement(node, undefined, localize(node.props.children));
+    return node;
+  };
+  return <>{localize(children)}</>;
+}
+
 function Header({ locale, setLocale }: { locale: Locale; setLocale: (locale: Locale) => void }) {
   const t = (key: keyof typeof translations.en) => translate(locale, key);
   const navItems = [[t("about"), "/about"], [t("products"), "/products"], [t("production"), "/production"], [t("markets"), "/markets"], [t("invest"), "/invest"], [t("gallery"), "/gallery"], [t("contact"), "/contact"]] as const;
@@ -41,7 +52,7 @@ function Header({ locale, setLocale }: { locale: Locale; setLocale: (locale: Loc
     <div className="max-w-7xl mx-auto px-5 py-3 flex items-center justify-between gap-5">
       <Link href="/" className="flex items-center gap-3 shrink-0"><Image src="/godcusbo/logo.png" width={48} height={48} alt="GODCUSBO logo" priority /><span className="font-extrabold tracking-tight text-neutral-900 hidden sm:block">GODCUSBO</span></Link>
       <nav className="hidden xl:flex items-center gap-1 bg-neutral-100/70 rounded-full p-1">{navItems.map(([label, href]) => <Link key={href} href={href} className="px-3 py-2 text-xs font-bold text-neutral-700 hover:text-green-800 rounded-full hover:bg-white transition-colors">{label}</Link>)}</nav>
-      <div className="flex items-center gap-2"><div className="flex items-center rounded-full border border-neutral-200 bg-white p-1 text-xs font-bold" role="group" aria-label={t("language")}><button type="button" onClick={() => setLocale("en")} aria-pressed={locale === "en"} className={`rounded-full px-2.5 py-1.5 ${locale === "en" ? "bg-green-800 text-white" : "text-neutral-600"}`}>ENG</button><button type="button" onClick={() => setLocale("am")} aria-pressed={locale === "am"} className={`rounded-full px-2.5 py-1.5 ${locale === "am" ? "bg-green-800 text-white" : "text-neutral-600"}`}>አማ</button></div><a href={`tel:${phone.replaceAll(" ", "")}`} className="button-polish hidden md:inline-flex p-2.5 rounded-full border border-neutral-200 text-green-800 hover:bg-green-50" aria-label={`Call ${phone}`}><Phone size={18}/></a><a href={whatsapp} className="button-polish p-2.5 rounded-full border border-green-200 text-green-800 hover:bg-green-50" aria-label="WhatsApp"><MessageCircle size={18}/></a><Link href="/quote" className="button-polish hidden sm:inline-flex bg-green-800 text-white px-5 py-2.5 rounded-full text-sm font-bold hover:bg-green-900">{t("quote")}</Link><MobileMenu items={navItems} locale={locale} setLocale={setLocale}/></div>
+      <div className="flex items-center gap-2"><div className="flex items-center rounded-full border border-neutral-200 bg-white p-1 text-xs font-bold" role="group" aria-label={t("language")}><button type="button" onClick={() => setLocale("en")} aria-pressed={locale === "en"} className={`rounded-full px-2.5 py-1.5 ${locale === "en" ? "bg-green-800 text-white" : "text-neutral-600"}`}>ENG</button><button type="button" onClick={() => setLocale("am")} aria-pressed={locale === "am"} className={`rounded-full px-2.5 py-1.5 ${locale === "am" ? "bg-green-800 text-white" : "text-neutral-600"}`}>አማ</button><button type="button" onClick={() => setLocale("so")} aria-pressed={locale === "so"} className={`rounded-full px-2.5 py-1.5 ${locale === "so" ? "bg-green-800 text-white" : "text-neutral-600"}`}>SO</button></div><a href={`tel:${phone.replaceAll(" ", "")}`} className="button-polish hidden md:inline-flex p-2.5 rounded-full border border-neutral-200 text-green-800 hover:bg-green-50" aria-label={`Call ${phone}`}><Phone size={18}/></a><a href={whatsapp} className="button-polish p-2.5 rounded-full border border-green-200 text-green-800 hover:bg-green-50" aria-label="WhatsApp"><MessageCircle size={18}/></a><Link href="/quote" className="button-polish hidden sm:inline-flex bg-green-800 text-white px-5 py-2.5 rounded-full text-sm font-bold hover:bg-green-900">{t("quote")}</Link><MobileMenu items={navItems} locale={locale} setLocale={setLocale}/></div>
     </div>
   </header>;
 }
@@ -89,4 +100,4 @@ function Inner({ path }: { path: string }) {
   return <><Section eyebrow="GODCUSBO" title={page.title}><p className="text-xl text-neutral-600 leading-9 max-w-3xl mb-10">{page.intro}</p><Cards items={page.cards}/></Section>{routeMedia && <RouteMedia title={routeMedia.title} images={routeMedia.images} alt={routeMedia.alt}/>} {path === "/invest" && <Section title="Start an investor conversation" dark><InvestorForm/></Section>}{path === "/governance" && <Section title="A cooperative that answers to its members"><div className="rounded-3xl border border-neutral-200 p-8 grid md:grid-cols-3 gap-6"><div><Users className="text-green-800 mb-4"/><b>Assembly</b><p className="text-neutral-600 mt-2">Every 6 months</p></div><div><ShieldCheck className="text-green-800 mb-4"/><b>Elections</b><p className="text-neutral-600 mt-2">Every 3 years</p></div><div><Check className="text-green-800 mb-4"/><b>Reports</b><p className="text-neutral-600 mt-2">Published after each assembly</p></div></div></Section>}</>;
 }
 
-export default function GodcusboSite({ path = "/" }: { path?: string }) { const [locale, setLocale] = useState<Locale>("en"); const changeLocale = (nextLocale: Locale) => { localStorage.setItem("godcusbo-locale", nextLocale); setLocale(nextLocale); }; useEffect(() => { const savedLocale = localStorage.getItem("godcusbo-locale"); if (savedLocale === "am" || savedLocale === "en") setLocale(savedLocale); }, []); useEffect(() => { document.documentElement.lang = locale; }, [locale]); return <><Header locale={locale} setLocale={changeLocale}/><HeaderBehavior/><RevealProvider/>{path === "/" ? <Home locale={locale}/> : <Inner path={path}/>}<Footer/><StickyActionBar excluded={path === "/quote" || path === "/contact"}/></>; }
+export default function GodcusboSite({ path = "/" }: { path?: string }) { const [locale, setLocale] = useState<Locale>("en"); const changeLocale = (nextLocale: Locale) => { localStorage.setItem("godcusbo-locale", nextLocale); setLocale(nextLocale); }; useEffect(() => { const savedLocale = localStorage.getItem("godcusbo-locale"); if (savedLocale === "am" || savedLocale === "en" || savedLocale === "so") setLocale(savedLocale); }, []); useEffect(() => { document.documentElement.lang = locale; }, [locale]); return <Localized locale={locale}><><Header locale={locale} setLocale={changeLocale}/><HeaderBehavior/><RevealProvider/>{path === "/" ? <Home locale={locale}/> : <Inner path={path}/>}<Footer/><StickyActionBar excluded={path === "/quote" || path === "/contact"}/></></Localized>; }
